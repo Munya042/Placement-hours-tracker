@@ -1,4 +1,4 @@
-PLACEMENT HOURS — VERSION 5.2
+PLACEMENT HOURS — VERSION 6.0
 
 A single-page web app (PWA) for students tracking placement, practicum,
 internship or professional-experience hours. No build step, no dependencies:
@@ -13,6 +13,18 @@ FILES
   firestore.rules Firestore security rules
   icon-192.png    app icon
   icon-512.png    app icon
+
+--------------------------------------------------------------------
+WHAT'S NEW IN V6.0 — "Studio" redesign
+--------------------------------------------------------------------
+
+A completely new look, same app underneath
+  Warm stone canvas, indigo accent (Teal and the other colours are
+  still in Settings), floating rounded cards and rounded numerals.
+  Desktop gets a dark ink sidebar for navigation; tablets get pill
+  tabs; phones get a floating pill tab bar. The timer is now a dark
+  feature card with a white Start button. Report colours moved to a
+  deep indigo. No markup IDs or logic changed.
 
 --------------------------------------------------------------------
 WHAT'S NEW IN V5.2
