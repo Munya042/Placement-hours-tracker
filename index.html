@@ -731,6 +731,49 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
 .signature-line{border-top:1px solid #333;padding-top:5px;font-size:.76rem;color:#555}
 .report-foot{margin-top:24px;font-size:.7rem;color:#8c8aa0;text-align:center}
 
+/* ---- Finish plan, weekly target, supervision requirement (v6.3) ---- */
+.plan-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plan-tile{background:var(--surface-2);border-radius:var(--r-md);padding:13px 15px;min-width:0}
+.plan-tile .k{display:block;font-size:.72rem;color:var(--muted);font-weight:700}
+.plan-tile b{display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-tile small{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+.plan-tile:first-child{background:var(--bg-tint)}
+.plan-tile:first-child b{color:var(--brand-ink)}
+.wk-track{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:8px}
+.wk-track.lg{height:12px;margin:10px 0 12px}
+.wk-fill{height:100%;width:0;border-radius:999px;background:var(--amber);transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.wk-fill.met{background:var(--green)}
+#supReqBar{background:var(--brand)}
+#supReqBar.met{background:var(--green)}
+.plan-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.pday{display:grid;gap:4px;text-align:center}
+.pday span{font-size:.72rem;font-weight:750;color:var(--muted)}
+.pday input{width:100%;text-align:center;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 4px;font-family:var(--font-num);font-weight:750;-moz-appearance:textfield}
+.pday input::-webkit-outer-spin-button,.pday input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pday input:focus{outline:0;border-color:var(--brand);box-shadow:var(--ring);background:var(--surface)}
+.plan-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.plan-foot .note.warn{color:var(--amber);font-weight:700}
+.plan-away{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mini-control{padding:5px 10px;border-radius:999px}
+.mini-control input{font-size:.8rem}
+.req-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.req-top b{font-family:var(--font-num);font-size:1.7rem;font-weight:800;letter-spacing:-.03em}
+.req-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tag.who{color:var(--brand-ink);background:var(--brand-tint);border-color:transparent}
+.bars{position:relative}
+.bar-target{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb,var(--text) 35%,transparent);pointer-events:none;z-index:1}
+.bar-target span{position:absolute;right:0;top:-18px;font-size:.62rem;font-weight:750;color:var(--muted);background:var(--surface);padding:0 4px;border-radius:4px}
+.bar.met{background:var(--brand)}
+.bar:not(.met):not(.now){background:color-mix(in srgb,var(--brand) 30%,var(--surface-3))}
+.cal-day.plan{background:transparent;border:1.5px dashed color-mix(in srgb,var(--brand) 60%,var(--line));color:var(--brand-ink);font-weight:700}
+.cal-legend .plan-key{background:transparent;border:1.5px dashed color-mix(in srgb,var(--brand) 60%,var(--line));margin-left:8px}
+@media(max-width:760px){
+  .plan-tiles{grid-template-columns:1fr 1fr}
+  .plan-tile:last-child{grid-column:1/-1}
+  .plan-week{gap:5px}
+  .pday input{padding:8px 2px;font-size:.86rem}
+}
+
 /* ============================================================
    Responsive
    ============================================================ */
@@ -830,7 +873,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   @page{size:A4;margin:14mm}
   html,body{width:auto!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff}
-  .appbar,.tabs,.mobilenav,.toasts,.syncbar,.quick,.search-wrap,.row-actions,.cal-nav,.more-btn{display:none!important}
+  .appbar,.tabs,.mobilenav,.toasts,.syncbar,.quick,.search-wrap,.row-actions,.cal-nav,.more-btn,.plan-week,.plan-away,#planUseDate{display:none!important}
   main{width:100%;padding:0;margin:0!important}
   .card{box-shadow:none;border-color:#ddd;break-inside:avoid}
   .timer-card{background:#fff;color:#111}
@@ -969,6 +1012,27 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
       <div class="stat"><div class="k">Placement days</div><div class="v num" id="statDays">0</div></div>
     </div>
 
+    <div class="card plan-card" id="planCard">
+      <div class="card-head"><h2>Finish plan</h2><span class="hint">Set your usual week and we'll date the finish line</span></div>
+      <div class="plan-tiles">
+        <div class="plan-tile"><span class="k">Estimated finish</span><b id="planFinish" class="num">—</b><small id="planFinishSub">Add your usual hours below</small></div>
+        <div class="plan-tile"><span class="k">Assignments due</span><b id="planDue" class="num">—</b><small id="planDueSub">One week after you finish</small></div>
+        <div class="plan-tile"><span class="k">This week</span><b id="planWeek" class="num">0h</b><div class="wk-track"><div class="wk-fill" id="planWeekBar"></div></div><small id="planWeekSub"></small></div>
+      </div>
+      <p class="section-label" style="margin:18px 0 8px">Your usual week (hours per day)</p>
+      <div class="plan-week" id="planWeekInputs"></div>
+      <div class="plan-foot">
+        <span class="note" id="planTotal"></span>
+        <div class="plan-away">
+          <span class="note">Away</span>
+          <label class="control mini-control"><input type="date" id="awayFrom" aria-label="Away from"></label>
+          <span class="note">to</span>
+          <label class="control mini-control"><input type="date" id="awayTo" aria-label="Away until"></label>
+        </div>
+      </div>
+      <button id="planUseDate" class="btn" type="button" style="margin-top:12px" hidden>Use this as my target date</button>
+    </div>
+
     <div class="quick">
       <button id="addShiftBtn" class="chip primary" type="button"><svg><use href="#i-plus"></use></svg> Add a past shift</button>
       <button id="addSupBtn" class="chip" type="button"><svg><use href="#i-log"></use></svg> Log supervision</button>
@@ -1021,6 +1085,12 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
       <div class="stat"><div class="k">Last session</div><div class="v" id="supLast">—</div></div>
       <div class="stat"><div class="k">Signed off</div><div class="v num" id="supSigned">0</div></div>
     </div>
+    <div class="card" id="supReqCard">
+      <div class="card-head"><h2>Supervision requirement</h2><span class="hint" id="supReqHint"></span></div>
+      <div class="req-top"><b id="supReqCount" class="num">0 / 12</b><span id="supReqSub" class="note"></span></div>
+      <div class="wk-track lg"><div class="wk-fill" id="supReqBar"></div></div>
+      <div class="req-chips" id="supReqChips"></div>
+    </div>
     <div class="card">
       <div class="card-head">
         <h2>Supervision log</h2>
@@ -1059,7 +1129,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
           </div>
           <div id="calendar" class="calendar"></div>
           <div class="cal-under">
-            <div class="cal-legend"><span>Shorter day</span><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i><span>Longer</span></div>
+            <div class="cal-legend"><span>Shorter day</span><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i><span>Longer</span><i class="plan-key"></i><span>Planned</span></div>
             <p class="note" style="margin:0" id="calSummary"></p>
           </div>
         </div>
@@ -1076,7 +1146,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
         </div>
 
         <div class="card">
-          <div class="card-head"><h2>Last 8 weeks</h2><span class="hint">Hours completed each week</span></div>
+          <div class="card-head"><h2>Last 8 weeks</h2><span class="hint">Hours each week · darker bars met the target</span></div>
           <div id="weekBars" class="bars"></div>
         </div>
       </div>
@@ -1094,20 +1164,6 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
           <div id="milestones" class="milestones"></div>
         </div>
 
-        <div class="card" id="clockCard">
-          <div class="card-head" style="justify-content:center"><h2 id="clockTitle">Now</h2></div>
-          <div class="clock-wrap">
-            <div class="clock" id="clockFace"></div>
-            <div class="greet">
-              <div class="mi" id="greetMi"></div>
-              <div class="en" id="greetEn"></div>
-            </div>
-            <div class="clock-foot">
-              <div><b id="clockPct">0%</b>of your hours</div>
-              <div style="text-align:right"><b id="clockSun">—</b>sunrise · sunset</div>
-            </div>
-          </div>
-        </div>
       </aside>
     </div>
   </section>
@@ -1244,8 +1300,13 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
         <input id="countSupervision" type="checkbox">
         <span>Supervision hours count toward the required total</span>
       </label>
+      <label class="field"><span>Weekly hours requirement</span><div class="control"><input id="weeklyTarget" type="number" min="0" step="0.5" inputmode="decimal"></div></label>
+      <label class="field"><span>Supervision sessions required</span><div class="control"><input id="supervisionRequired" type="number" min="0" step="1" inputmode="numeric"></div></label>
       <label class="field"><span>Placement start date</span><div class="control"><input id="placementStart" type="date"></div></label>
       <label class="field"><span>Target completion date</span><div class="control"><input id="placementDeadline" type="date"></div></label>
+      <label class="field"><span>University closed from</span><div class="control"><input id="closedFrom" type="date"></div></label>
+      <label class="field"><span>University closed until</span><div class="control"><input id="closedTo" type="date"></div></label>
+      <p class="note field wide" style="margin:-4px 0 0">Assignments are due a week after placement ends. Days the university is closed don't count toward that week.</p>
       <label class="field wide"><span>Skills, competencies and reflection summary (optional)</span><div class="control"><textarea id="professionalSummary" rows="4" placeholder="Key skills, competencies, learning or reflections to include in your report."></textarea></div></label>
     </div>
 
@@ -1273,7 +1334,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
       <a class="tile" href="about.html">About<small>What this app does</small></a>
       <a class="tile" href="privacy.html">Privacy policy<small>How your data is handled</small></a>
     </div>
-    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.2</span></p>
+    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.3</span></p>
 
     <div class="sheet-actions">
       <button id="closeSettings" class="btn primary" type="button">Done</button>
@@ -1392,7 +1453,7 @@ const firebaseConfig = {
   appId: "1:1049340690058:web:2d493f342746c17429f773"
 };
 
-const APP_VERSION = "6.2";
+const APP_VERSION = "6.3";
 const NS = "ph.v5";
 const DEVICE_BUCKET = "device";
 const K_BUCKET = id => `${NS}.b.${id}`;
@@ -1460,7 +1521,9 @@ const DEFAULT_SETTINGS = {
   studentName: "", studentId: "", placementName: "", qualification: "",
   organisation: "", supervisor: "", goalHours: 460, countSupervision: true,
   placementStart: "", placementDeadline: "", professionalSummary: "",
-  supervisionEveryDays: 0
+  supervisionEveryDays: 0,
+  weeklyTarget: 22.5, supervisionRequired: 12,
+  planHours: "", awayFrom: "", awayTo: "", closedFrom: "", closedTo: ""
 };
 
 function normaliseSettings(s) {
@@ -1472,8 +1535,13 @@ function normaliseSettings(s) {
   const every = Number(out.supervisionEveryDays);
   out.supervisionEveryDays = Number.isFinite(every) && every > 0 ? Math.round(every) : 0;
   out.countSupervision = out.countSupervision !== false;
+  const wk = Number(out.weeklyTarget);
+  out.weeklyTarget = Number.isFinite(wk) && wk >= 0 ? wk : 22.5;
+  const req = Number(out.supervisionRequired);
+  out.supervisionRequired = Number.isFinite(req) && req >= 0 ? Math.round(req) : 12;
+  const NUMERIC = ["goalHours", "supervisionEveryDays", "countSupervision", "weeklyTarget", "supervisionRequired"];
   for (const k of Object.keys(DEFAULT_SETTINGS)) {
-    if (k !== "goalHours" && k !== "supervisionEveryDays" && k !== "countSupervision" && typeof out[k] !== "string") {
+    if (!NUMERIC.includes(k) && typeof out[k] !== "string") {
       out[k] = out[k] == null ? "" : String(out[k]);
     }
   }
@@ -1813,6 +1881,7 @@ function render() {
     if ($("timerStatusText").textContent !== "Shift saved") $("timerStatusText").textContent = "Ready when you are";
   }
   updateSummary();
+  renderPlan();
   renderShifts();
   renderSupervision();
   renderCalendar();
@@ -1821,214 +1890,178 @@ function render() {
   renderSupervisionDue();
   renderGaps();
   renderActivity();
-  renderClock(totalMs() / 3600000, goalHours());
+  renderSupReq();
   renderVersionLabel();
 }
 function renderVersionLabel() { $("verLabel").textContent = `v${APP_VERSION}`; }
 
+
+
+
 /* ------------------------------------------------------------
-   Clock — local time, sky follows real sunrise/sunset, and the
-   outer ring doubles as placement progress.
+   Finish plan — the student's usual week (hours per weekday)
+   rolled forward from today until the required hours are met.
+   Away dates are skipped. Assignments are due a week after the
+   finish, not counting days the university is closed.
    ------------------------------------------------------------ */
-/* Where the sun is depends on latitude and longitude, and the browser only
-   gives us a timezone. This maps the common IANA zones to a representative
-   point. New Zealand is one zone for the whole country, so Pacific/Auckland
-   resolves to the Manawatū — near enough for the lower North Island, out by
-   up to 50 minutes in Southland. */
-const ZONE_POINTS = {
-  "Pacific/Auckland": [-40.35, 175.61], "Pacific/Chatham": [-43.95, -176.55],
-  "Pacific/Fiji": [-18.14, 178.44], "Pacific/Port_Moresby": [-9.44, 147.18],
-  "Pacific/Guadalcanal": [-9.43, 159.96], "Pacific/Noumea": [-22.28, 166.46],
-  "Pacific/Tongatapu": [-21.13, -175.20], "Pacific/Apia": [-13.83, -171.77],
-  "Pacific/Honolulu": [21.31, -157.86], "Pacific/Norfolk": [-29.05, 167.96],
-  "Australia/Sydney": [-33.87, 151.21], "Australia/Melbourne": [-37.81, 144.96],
-  "Australia/Brisbane": [-27.47, 153.03], "Australia/Perth": [-31.95, 115.86],
-  "Australia/Adelaide": [-34.93, 138.60], "Australia/Hobart": [-42.88, 147.33],
-  "Australia/Darwin": [-12.46, 130.84],
-  "Europe/London": [51.51, -0.13], "Europe/Dublin": [53.35, -6.26],
-  "Europe/Paris": [48.86, 2.35], "Europe/Berlin": [52.52, 13.40],
-  "Europe/Madrid": [40.42, -3.70], "Europe/Rome": [41.90, 12.50],
-  "Europe/Amsterdam": [52.37, 4.90], "Europe/Lisbon": [38.72, -9.14],
-  "Europe/Stockholm": [59.33, 18.07], "Europe/Oslo": [59.91, 10.75],
-  "Europe/Warsaw": [52.23, 21.01], "Europe/Athens": [37.98, 23.73],
-  "Europe/Moscow": [55.76, 37.62], "Europe/Kyiv": [50.45, 30.52],
-  "Europe/Zurich": [47.38, 8.54], "Europe/Brussels": [50.85, 4.35],
-  "America/New_York": [40.71, -74.01], "America/Chicago": [41.88, -87.63],
-  "America/Denver": [39.74, -104.99], "America/Los_Angeles": [34.05, -118.24],
-  "America/Vancouver": [49.28, -123.12], "America/Toronto": [43.65, -79.38],
-  "America/Halifax": [44.65, -63.58], "America/Mexico_City": [19.43, -99.13],
-  "America/Sao_Paulo": [-23.55, -46.63], "America/Argentina/Buenos_Aires": [-34.60, -58.38],
-  "America/Bogota": [4.71, -74.07], "America/Lima": [-12.05, -77.04],
-  "America/Santiago": [-33.45, -70.67], "America/Anchorage": [61.22, -149.90],
-  "Asia/Tokyo": [35.68, 139.69], "Asia/Seoul": [37.57, 126.98],
-  "Asia/Shanghai": [31.23, 121.47], "Asia/Hong_Kong": [22.32, 114.17],
-  "Asia/Singapore": [1.35, 103.82], "Asia/Bangkok": [13.76, 100.50],
-  "Asia/Jakarta": [-6.21, 106.85], "Asia/Manila": [14.60, 120.98],
-  "Asia/Kolkata": [22.57, 88.36], "Asia/Karachi": [24.86, 67.01],
-  "Asia/Dhaka": [23.81, 90.41], "Asia/Colombo": [6.93, 79.86],
-  "Asia/Dubai": [25.20, 55.27], "Asia/Jerusalem": [31.78, 35.22],
-  "Asia/Kathmandu": [27.72, 85.32], "Asia/Kuala_Lumpur": [3.14, 101.69],
-  "Africa/Johannesburg": [-26.20, 28.05], "Africa/Cairo": [30.04, 31.24],
-  "Africa/Lagos": [6.52, 3.38], "Africa/Nairobi": [-1.29, 36.82],
-  "Africa/Harare": [-17.83, 31.05], "Africa/Accra": [5.60, -0.19],
-  "Africa/Casablanca": [33.57, -7.59], "Africa/Addis_Ababa": [9.03, 38.74]
-};
-
-/* Falls back to a longitude derived from the UTC offset, which puts solar noon
-   in the right place even for a zone we don't list. */
-/* Timezone only — no location permission, nothing about where the person is
-   beyond the zone their device already reports. */
-function clockPoint(now) {
-  let tz = "";
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-  if (ZONE_POINTS[tz]) return { lat: ZONE_POINTS[tz][0], lon: ZONE_POINTS[tz][1], tz };
-  return { lat: 0, lon: (-now.getTimezoneOffset() / 60) * 15, tz };
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let planCache = null;
+function planHoursArr() {
+  const a = String(state.settings.planHours || "").split(",").map(Number);
+  return WEEKDAYS.map((_, i) => (Number.isFinite(a[i]) && a[i] > 0 ? Math.min(a[i], 24) : 0));
 }
-const DEG = Math.PI / 180;
-let clockState = { done: 0, goal: 460 };
-let clockTimer = null;
-
-function sunTimes(date, lat, lon) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const doy = Math.floor((date - start) / 86400000);
-  const f = (2 * Math.PI / 365) * (doy - 1);
-  const eqt = 229.18 * (0.000075 + 0.001868*Math.cos(f) - 0.032077*Math.sin(f)
-            - 0.014615*Math.cos(2*f) - 0.040849*Math.sin(2*f));
-  const dec = 0.006918 - 0.399912*Math.cos(f) + 0.070257*Math.sin(f)
-            - 0.006758*Math.cos(2*f) + 0.000907*Math.sin(2*f)
-            - 0.002697*Math.cos(3*f) + 0.00148*Math.sin(3*f);
-  const cosH = (Math.cos(90.833 * DEG) - Math.sin(lat*DEG)*Math.sin(dec)) / (Math.cos(lat*DEG)*Math.cos(dec));
-  if (cosH > 1)  return { rise: null, set: null, polar: "night" };
-  if (cosH < -1) return { rise: null, set: null, polar: "day" };
-  const H = Math.acos(cosH) / DEG;
-  const noon = 720 - 4*lon - eqt + (-date.getTimezoneOffset());
-  const norm = v => ((v % 1440) + 1440) % 1440;
-  return { rise: norm(noon - 4*H), set: norm(noon + 4*H), polar: null };
-}
-function clockPhase(mins, st) {
-  if (st.polar === "day") return "day";
-  if (st.polar === "night") return "night";
-  const TW = 32;
-  if (mins < st.rise - TW || mins > st.set + TW) return "night";
-  if (mins < st.rise + TW) return "dawn";
-  if (mins > st.set - TW) return "dusk";
-  return "day";
-}
-function clockGreeting(mins, phase) {
-  if (phase === "night") return ["Pō mārie", "Peaceful night"];
-  if (mins < 720)  return ["Ata mārie", "Good morning"];
-  if (mins < 1020) return ["Kia ora", "Hello"];
-  return ["Ahiahi mārie", "Good evening"];
-}
-const CLOCK_SKY = {
-  dawn:  ["#f6c99a", "#e98f6b"],
-  day:   ["#a9d9ef", "#6fb3d9"],
-  dusk:  ["#e79a86", "#8a6ba8"],
-  night: ["#22304a", "#0f1826"]
-};
-const CLOCK_INK = { dawn:"#4a2d1e", day:"#123449", dusk:"#2c1836", night:"#dbe6f5" };
-
-function pad2(n) { return String(n).padStart(2, "0"); }
-function clockHHMM(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad2(Math.floor(m/60)) + ":" + pad2(m%60); }
-function drawClock() {
-  const face = $("clockFace");
-  if (!face) return;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const pt = clockPoint(now);
-  const st = sunTimes(now, pt.lat, pt.lon);
-  const phase = clockPhase(mins, st);
-  const [c1, c2] = CLOCK_SKY[phase];
-  const ink = CLOCK_INK[phase];
-
-  const h = Math.floor(mins / 60), mi = mins % 60;
-  const hAng = ((h % 12) + mi / 60) * 30, mAng = mi * 6;
-
-  let bodyAng, isSun;
-  if (st.rise != null && mins >= st.rise && mins <= st.set) {
-    isSun = true;
-    bodyAng = 180 + ((mins - st.rise) / (st.set - st.rise)) * 180;
-  } else {
-    isSun = false;
-    const nightLen = st.rise != null ? (1440 - (st.set - st.rise)) : 720;
-    const since = st.rise == null ? 0 : (mins > st.set ? mins - st.set : mins + 1440 - st.set);
-    bodyAng = (since / nightLen) * 180;
+function inRange(key, from, to) { return !!from && !!to && key >= from && key <= to; }
+function computePlan() {
+  const remaining = Math.max(0, goalHours() - totalMs() / 3600000);
+  if (remaining <= 0) return { done: true };
+  const hrs = planHoursArr();
+  if (!hrs.some(h => h > 0)) return { remaining };
+  const s = state.settings;
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  // Today still counts unless something is already logged or running.
+  if (shiftsOn(dayKey(d)).length || state.active) d.setDate(d.getDate() + 1);
+  let left = remaining; const planned = {};
+  for (let i = 0; i < 1100; i++) {
+    const key = dayKey(d), h = hrs[(d.getDay() + 6) % 7];
+    if (h > 0 && !inRange(key, s.awayFrom, s.awayTo)) {
+      const use = Math.min(h, left);
+      planned[key] = use; left -= use;
+      if (left <= 1e-6) return { remaining, finish: new Date(d), planned };
+    }
+    d.setDate(d.getDate() + 1);
   }
+  return { remaining, planned };
+}
+function assignmentsDue(finish) {
+  const s = state.settings, d = new Date(finish);
+  let counted = 0;
+  while (counted < 7) {
+    d.setDate(d.getDate() + 1);
+    if (!inRange(dayKey(d), s.closedFrom, s.closedTo)) counted++;
+  }
+  return d;
+}
+const fmtDay = d => d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
 
-  const R = 78, C = 2 * Math.PI * R;
-  const pct = clockState.goal ? Math.min(1, clockState.done / clockState.goal) : 0;
-
-  /* Numerals replace the hour ticks; the minute ticks stay as short marks so
-     the face still reads at a glance when the hands cover a number. */
-  const numerals = Array.from({ length: 12 }, (_, i) => {
-    const a = i * 30 * DEG;
-    return `<text x="${(100 + Math.sin(a) * 52).toFixed(1)}" y="${(100 - Math.cos(a) * 52).toFixed(1)}"
-      text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700"
-      fill="${ink}" fill-opacity=".82">${i === 0 ? 12 : i}</text>`;
-  }).join("");
-  const ticks = Array.from({ length: 12 }, (_, i) => {
-    const a = (i * 30 + 15) * DEG;
-    return `<line x1="${(100+Math.sin(a)*58).toFixed(1)}" y1="${(100-Math.cos(a)*58).toFixed(1)}"
-      x2="${(100+Math.sin(a)*62).toFixed(1)}" y2="${(100-Math.cos(a)*62).toFixed(1)}"
-      stroke="${ink}" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"/>`;
-  }).join("");
-
-  const bx = 100 + Math.sin(bodyAng*DEG)*R, by = 100 - Math.cos(bodyAng*DEG)*R;
-
-  face.innerHTML = `
-  <svg viewBox="0 0 200 200" role="img" aria-label="Clock showing ${clockHHMM(mins)}">
-    <defs><radialGradient id="clockSky" cx="50%" cy="34%" r="72%">
-      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
-    </radialGradient></defs>
-    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="9"/>
-    <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--brand)" stroke-width="9"
-      stroke-linecap="round" stroke-dasharray="${(pct*C).toFixed(1)} ${C.toFixed(1)}"
-      transform="rotate(-90 100 100)"/>
-    <circle cx="100" cy="100" r="64" fill="url(#clockSky)"/>
-    ${phase === "night" ? `
-      <circle cx="72" cy="76" r="1.5" fill="#fff" opacity=".85"/>
-      <circle cx="126" cy="88" r="1.1" fill="#fff" opacity=".7"/>
-      <circle cx="112" cy="64" r="1.3" fill="#fff" opacity=".8"/>
-      <circle cx="84" cy="120" r="1" fill="#fff" opacity=".6"/>` : ""}
-    ${ticks}
-    ${numerals}
-    <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7"
-      fill="${isSun ? "#ffd479" : "#e8eef7"}" stroke="${isSun ? "#e0a23a" : "#b9c6d8"}" stroke-width="1.5"/>
-    <line x1="100" y1="100" x2="${(100+Math.sin(hAng*DEG)*31).toFixed(1)}" y2="${(100-Math.cos(hAng*DEG)*31).toFixed(1)}"
-      stroke="${ink}" stroke-width="5" stroke-linecap="round"/>
-    <line x1="100" y1="100" x2="${(100+Math.sin(mAng*DEG)*44).toFixed(1)}" y2="${(100-Math.cos(mAng*DEG)*44).toFixed(1)}"
-      stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>
-    <circle cx="100" cy="100" r="4" fill="${ink}"/>
-  </svg>`;
-
-  const [miTxt, enTxt] = clockGreeting(mins, phase);
-  $("greetMi").textContent = miTxt;
-  $("greetEn").textContent = enTxt;
-  $("clockTitle").textContent = clockHHMM(mins);
-  $("clockPct").textContent = Math.round(pct * 100) + "%";
-  $("clockSun").textContent = st.rise == null ? "—" : clockHHMM(st.rise) + " · " + clockHHMM(st.set);
-
+function renderPlanInputs() {
+  const wrap = $("planWeekInputs");
+  if (wrap.dataset.built) {
+    const hrs = planHoursArr();
+    wrap.querySelectorAll("input").forEach((inp, i) => {
+      if (document.activeElement !== inp) inp.value = hrs[i] ? String(hrs[i]) : "";
+    });
+    return;
+  }
+  const hrs = planHoursArr();
+  wrap.innerHTML = WEEKDAYS.map((w, i) => `
+    <label class="pday"><span>${w}</span>
+      <input type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="0" value="${hrs[i] || ""}" data-i="${i}" aria-label="${w} hours">
+    </label>`).join("");
+  wrap.dataset.built = "1";
+  let t = null;
+  wrap.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const vals = [...wrap.querySelectorAll("input")].map(x => {
+        const n = Number(x.value); return Number.isFinite(n) && n > 0 ? Math.min(n, 24) : 0;
+      });
+      state.settings = normaliseSettings({ ...state.settings, planHours: vals.join(",") });
+      save();
+    }, 400);
+  }));
+  ["awayFrom", "awayTo"].forEach(id => $(id).addEventListener("change", () => {
+    state.settings = normaliseSettings({ ...state.settings, [id]: $(id).value });
+    save();
+  }));
+  $("planUseDate").addEventListener("click", () => {
+    if (!planCache || !planCache.finish) return;
+    state.settings = normaliseSettings({ ...state.settings, placementDeadline: dayKey(planCache.finish) });
+    state.onboarded = true;
+    save();
+    toast(`Target date set to ${shortDate(planCache.finish)}.`, { type: "ok" });
+  });
 }
 
-function renderClock(done, goal) {
-  clockState = { done, goal };
-  drawClock();
-}
-/* Redraw on the minute only while the page is visible — no background ticking. */
-function startClockTicking() {
-  stopClockTicking();
-  if (document.hidden) return;
-  clockTimer = setInterval(drawClock, 30000);
-}
-function stopClockTicking() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopClockTicking();
-  else { drawClock(); startClockTicking(); }
-});
-drawClock();
-startClockTicking();
+function renderPlan() {
+  renderPlanInputs();
+  const s = state.settings;
+  if (document.activeElement !== $("awayFrom")) $("awayFrom").value = s.awayFrom;
+  if (document.activeElement !== $("awayTo")) $("awayTo").value = s.awayTo;
+  planCache = computePlan();
+  const hrs = planHoursArr(), perWeek = hrs.reduce((a, b) => a + b, 0);
+  const target = Number(s.weeklyTarget) || 0;
 
+  // This week against the weekly requirement (placement shifts only)
+  const now = new Date(), wk = startOfWeek(now), wkEnd = new Date(wk); wkEnd.setDate(wkEnd.getDate() + 7);
+  const a = activeDate();
+  const week = (sumBetween(wk, wkEnd) + (a && a >= wk ? activeMs() : 0)) / 3600000;
+  $("planWeek").textContent = target ? `${week.toFixed(1)} / ${target}h` : `${week.toFixed(1)}h`;
+  $("planWeekBar").style.width = target ? `${Math.min(100, (week / target) * 100).toFixed(1)}%` : "0%";
+  $("planWeekBar").classList.toggle("met", !!target && week >= target);
+  $("planWeekSub").textContent = !target ? "Set a weekly requirement in Settings"
+    : week >= target ? "Weekly requirement met" : `${(target - week).toFixed(1)}h to go this week`;
 
+  $("planTotal").textContent = perWeek
+    ? `${+perWeek.toFixed(2)}h a week planned${target && perWeek < target ? ` · below the ${target}h requirement` : ""}`
+    : "Enter the hours you usually do each day.";
+  $("planTotal").classList.toggle("warn", !!target && perWeek > 0 && perWeek < target);
+
+  const useBtn = $("planUseDate");
+  useBtn.hidden = true;
+  if (planCache.done) {
+    $("planFinish").textContent = "Complete";
+    $("planFinishSub").textContent = "All required hours are logged";
+    const last = state.records.map(r => new Date(r.finish)).sort((x, y) => y - x)[0] || now;
+    const due = assignmentsDue(last);
+    $("planDue").textContent = fmtDay(due);
+    $("planDueSub").textContent = "A week after your last shift";
+    return;
+  }
+  if (!planCache.finish) {
+    $("planFinish").textContent = "—";
+    $("planFinishSub").textContent = perWeek ? "Too far out to date" : `${planCache.remaining.toFixed(1)}h left · add your usual hours`;
+    $("planDue").textContent = "—";
+    $("planDueSub").textContent = "One week after you finish";
+    return;
+  }
+  const f = planCache.finish;
+  $("planFinish").textContent = fmtDay(f);
+  $("planFinishSub").textContent = `${planCache.remaining.toFixed(1)}h left over ${Object.keys(planCache.planned).length} planned days`;
+  const due = assignmentsDue(f);
+  $("planDue").textContent = fmtDay(due);
+  $("planDueSub").textContent = s.closedFrom && s.closedTo ? "Skips university closure days" : "One week after you finish";
+  useBtn.hidden = s.placementDeadline === dayKey(f);
+}
+
+/* Supervision requirement — sessions logged against the number the
+   programme asks for, split by type and by supervisor. */
+function renderSupReq() {
+  const need = Number(state.settings.supervisionRequired) || 0;
+  const n = state.supervisions.length;
+  $("supReqCard").hidden = !need;
+  if (!need) return;
+  $("supReqCount").textContent = `${n} / ${need}`;
+  $("supReqBar").style.width = `${Math.min(100, (n / need) * 100).toFixed(1)}%`;
+  $("supReqBar").classList.toggle("met", n >= need);
+  const left = Math.max(0, need - n);
+  let sub = left ? `${left} more ${left === 1 ? "session" : "sessions"} needed` : "Requirement met";
+  if (left && planCache && planCache.finish) {
+    const weeks = Math.max(1, (planCache.finish - Date.now()) / (7 * 86400000));
+    const every = weeks / left;
+    sub += every >= 1 ? ` · about one every ${every < 1.5 ? "week" : `${Math.round(every)} weeks`} before ${fmtDay(planCache.finish)}`
+                      : ` · ${(left / weeks).toFixed(1)} a week to finish by ${fmtDay(planCache.finish)}`;
+  }
+  $("supReqSub").textContent = sub;
+  $("supReqHint").textContent = "Change the number in Settings";
+  const tally = (key) => {
+    const m = {};
+    state.supervisions.forEach(x => { const k = (x[key] || "Not set").trim() || "Not set"; m[k] = (m[k] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+  const chips = [...tally("type").map(([k, v]) => `<span class="tag">${esc(k)} · ${v}</span>`),
+                 ...tally("supervisor").map(([k, v]) => `<span class="tag who">${esc(k)} · ${v}</span>`)];
+  $("supReqChips").innerHTML = chips.join("");
+}
 
 function updateSummary() {
   const now = new Date();
@@ -2191,11 +2224,13 @@ function renderWeekBars(now) {
     const to = new Date(from); to.setDate(to.getDate() + 7);
     weeks.push({ from, hours: sumBetween(from, to) / 3600000, current: i === 0 });
   }
-  const max = Math.max(1, ...weeks.map(w => w.hours));
-  paint("weekBars", weeks.map((w, i) => `
+  const target = Number(state.settings.weeklyTarget) || 0;
+  const max = Math.max(1, target, ...weeks.map(w => w.hours));
+  const line = target ? `<div class="bar-target" style="bottom:${(28 + (target / max) * 114).toFixed(0)}px"><span>${target}h target</span></div>` : "";
+  paint("weekBars", line + weeks.map((w, i) => `
     <div class="bar-col">
       <div class="bar-v">${w.hours ? w.hours.toFixed(1) + "h" : ""}</div>
-      <div class="bar-wrap"><div class="bar${w.current ? " now" : ""}" style="height:${Math.max(4, (w.hours / max) * 114).toFixed(0)}px;--d:${i * 45}ms"></div></div>
+      <div class="bar-wrap"><div class="bar${w.current ? " now" : ""}${target && w.hours >= target ? " met" : ""}" style="height:${Math.max(4, (w.hours / max) * 114).toFixed(0)}px;--d:${i * 45}ms"></div></div>
       <div class="bar-l">${w.from.toLocaleDateString([], { day: "numeric", month: "short" })}</div>
     </div>`).join(""));
 }
@@ -2632,10 +2667,12 @@ function renderCalendar() {
     btn.type = "button";
     btn.className = `cal-day${isToday ? " today" : ""}${key === sel ? " sel" : ""}`;
     if (heat) btn.dataset.heat = String(heat);
+    const plannedH = !ms && planCache && planCache.planned ? planCache.planned[key] : 0;
+    if (plannedH) btn.classList.add("plan");
     btn.dataset.day = key;
     btn.textContent = String(d);
     btn.setAttribute("aria-label", `${d} ${base.toLocaleDateString([], { month: "long" })} — ${ms ? formatDur(ms) : "nothing logged"}`);
-    bindTip(btn, `<b>${shortDate(new Date(`${key}T12:00:00`))}</b>${ms ? formatDur(ms) : "Nothing logged"}`);
+    bindTip(btn, `<b>${shortDate(new Date(`${key}T12:00:00`))}</b>${ms ? formatDur(ms) : plannedH ? `Planned ${+plannedH.toFixed(2)}h` : "Nothing logged"}`);
     btn.addEventListener("click", () => {
       selectedDay = key;
       renderCalendar();
@@ -2951,6 +2988,10 @@ function loadSettingsForm() {
   $("placementStart").value = s.placementStart;
   $("placementDeadline").value = s.placementDeadline;
   $("professionalSummary").value = s.professionalSummary;
+  $("weeklyTarget").value = s.weeklyTarget;
+  $("supervisionRequired").value = s.supervisionRequired;
+  $("closedFrom").value = s.closedFrom;
+  $("closedTo").value = s.closedTo;
   syncSettingsPresets();
   renderAccountAreas();
   applyTheme();
@@ -2961,7 +3002,8 @@ $("settingsBtn").addEventListener("click", () => { loadSettingsForm(); openModal
 /* The settings form writes through as you type, so backing out never
    loses anything and there is no "did I save?" moment. */
 const SETTINGS_FIELDS = ["studentName", "studentId", "placementName", "qualification",
-  "organisation", "supervisor", "goalHours", "placementStart", "placementDeadline", "professionalSummary"];
+  "organisation", "supervisor", "goalHours", "placementStart", "placementDeadline", "professionalSummary",
+  "weeklyTarget", "supervisionRequired", "closedFrom", "closedTo"];
 let settingsTimer = null, settingsLoading = false;
 
 function flashSaved() {
@@ -2986,7 +3028,11 @@ function commitSettings() {
     countSupervision: $("countSupervision").checked,
     placementStart: $("placementStart").value,
     placementDeadline: $("placementDeadline").value,
-    professionalSummary: $("professionalSummary").value.trim()
+    professionalSummary: $("professionalSummary").value.trim(),
+    weeklyTarget: $("weeklyTarget").value === "" ? state.settings.weeklyTarget : Number($("weeklyTarget").value),
+    supervisionRequired: $("supervisionRequired").value === "" ? state.settings.supervisionRequired : Number($("supervisionRequired").value),
+    closedFrom: $("closedFrom").value,
+    closedTo: $("closedTo").value
   });
   if (JSON.stringify(next) === JSON.stringify(state.settings)) return;
   state.settings = next;
