@@ -11,8 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Placement Hours">
 <title>Placement Hours</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=6.2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=6.2">
+<link rel="icon" type="image/png" href="icon-192.png?v=6.2">
 <style>
 /* ============================================================
    Placement Hours v6 "Studio" — design tokens
@@ -1272,7 +1273,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
       <a class="tile" href="about.html">About<small>What this app does</small></a>
       <a class="tile" href="privacy.html">Privacy policy<small>How your data is handled</small></a>
     </div>
-    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.1</span></p>
+    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.2</span></p>
 
     <div class="sheet-actions">
       <button id="closeSettings" class="btn primary" type="button">Done</button>
@@ -1391,7 +1392,7 @@ const firebaseConfig = {
   appId: "1:1049340690058:web:2d493f342746c17429f773"
 };
 
-const APP_VERSION = "6.1";
+const APP_VERSION = "6.2";
 const NS = "ph.v5";
 const DEVICE_BUCKET = "device";
 const K_BUCKET = id => `${NS}.b.${id}`;
