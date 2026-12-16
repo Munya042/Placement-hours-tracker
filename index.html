@@ -130,12 +130,17 @@ h1,h2,h3{margin:0;letter-spacing:-.025em}
   padding:12px 18px;
 }
 .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.brand-logo{width:42px;height:42px;border-radius:14px;flex:0 0 auto;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.brand-logo{width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:block;box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 35%,transparent)}
+.brand-logo .bl-bg{fill:var(--brand)}
+.brand-logo .bl-track{fill:none;stroke:rgba(255,255,255,.28);stroke-width:3.2}
+.brand-logo .bl-arc{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round}
+.brand-logo .bl-hands{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .brand-copy{min-width:0}
 .brand-copy h1{font-size:1.06rem;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-sub{
-  display:block;color:var(--muted);font-size:.78rem;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
+  color:var(--muted);font-size:.78rem;line-height:1.3;margin-top:2px;
+  overflow:hidden;max-width:52vw;
 }
 .appbar-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 
@@ -746,7 +751,9 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
   .appbar-inner{display:contents}
   .brand{flex:0 0 auto;padding:0 8px 22px;margin-bottom:12px;border-bottom:1px solid var(--ink-line)}
   .brand-copy h1{color:#fff}
-  .brand-sub{color:var(--on-ink-muted);max-width:160px}
+  .brand-sub{color:var(--on-ink-muted);max-width:none}
+  .brand{align-items:flex-start}
+  .brand-copy h1{white-space:normal}
   .tabs{order:2;width:auto;margin:0;padding:0}
   .tablist{flex-direction:column;gap:4px}
   .tab{justify-content:flex-start;min-height:46px;padding:0 14px;border-radius:14px;color:var(--on-ink-muted);font-size:.92rem}
@@ -879,7 +886,12 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
 <header class="appbar" id="appbar">
   <div class="appbar-inner">
     <div class="brand">
-      <img class="brand-logo" src="icon-192.png" alt="">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="15" class="bl-bg"/>
+        <circle cx="24" cy="24" r="13" class="bl-track"/>
+        <circle cx="24" cy="24" r="13" class="bl-arc" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 24 24)"/>
+        <path d="M24 17v7l4.5 3" class="bl-hands"/>
+      </svg>
       <div class="brand-copy">
         <h1 id="brandTitle">Placement Hours</h1>
         <small class="brand-sub" id="brandSub">Track every hour of your placement</small>
@@ -1260,7 +1272,7 @@ button.cal-day:hover{transform:scale(1.05);border-color:var(--brand)}
       <a class="tile" href="about.html">About<small>What this app does</small></a>
       <a class="tile" href="privacy.html">Privacy policy<small>How your data is handled</small></a>
     </div>
-    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.0</span></p>
+    <p class="note" style="margin-top:14px">Placement Hours <span id="verLabel">v6.1</span></p>
 
     <div class="sheet-actions">
       <button id="closeSettings" class="btn primary" type="button">Done</button>
@@ -1379,7 +1391,7 @@ const firebaseConfig = {
   appId: "1:1049340690058:web:2d493f342746c17429f773"
 };
 
-const APP_VERSION = "6.0";
+const APP_VERSION = "6.1";
 const NS = "ph.v5";
 const DEVICE_BUCKET = "device";
 const K_BUCKET = id => `${NS}.b.${id}`;
